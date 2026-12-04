@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      :root {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172b45;
+        background: #f4f7fb;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --navy: #102b49;
+        --blue: #1769e0;
+        --blue-dark: #0e55bd;
+        --muted: #64748b;
+        --border: #dce5ef;
+        --surface: #fff;
+        --green: #13815b;
+        --amber: #a45b08;
+        --red: #bd3342;
+        --shadow: 0 8px 26px rgba(20, 45, 75, .06);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; min-height: 100vh; }
+      button, input, select, textarea { font: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .58; }
+      :focus-visible { outline: 3px solid #8bb9ff; outline-offset: 2px; }
+      .topbar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--border); }
+      .topbar-inner { max-width: 1240px; margin: auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .brand { display: flex; align-items: center; gap: 11px; color: var(--navy); font-size: 17px; font-weight: 800; white-space: nowrap; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: white; background: var(--blue); }
+      .brand-mark svg { width: 21px; height: 21px; }
+      .identity { color: var(--muted); font-size: 12px; font-weight: 600; margin-left: 4px; }
+      .nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+      .nav button { min-height: 42px; border: 0; border-radius: 10px; padding: 0 13px; color: #53647a; background: transparent; font-size: 13px; font-weight: 700; }
+      .nav button:hover { color: var(--navy); background: #f0f4f9; }
+      .nav button.active { color: white; background: var(--blue); box-shadow: 0 3px 8px rgba(23,105,224,.18); }
+      .shell { max-width: 1240px; margin: auto; padding: 28px 24px 56px; }
+      .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 22px; }
+      .eyebrow { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+      h1 { margin: 5px 0 5px; color: var(--navy); font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.025em; }
+      h2 { margin: 0; color: var(--navy); font-size: 17px; }
+      h3 { margin: 0; color: var(--navy); font-size: 14px; }
+      p { margin: 0; }
+      .subhead { max-width: 680px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+      .grid { display: grid; gap: 16px; }
+      .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 22px; }
+      .mini-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .card { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+      .kpi { padding: 19px 20px; }
+      .kpi-label { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; font-weight: 700; }
+      .kpi-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--blue); background: #edf4ff; }
+      .kpi-icon svg { width: 18px; height: 18px; }
+      .kpi-value { margin-top: 13px; color: var(--navy); font-size: 28px; font-weight: 800; letter-spacing: -.035em; }
+      .kpi-note { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .section { margin-top: 22px; }
+      .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .section-head p { color: var(--muted); font-size: 12px; }
+      .machines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .machine { padding: 18px; }
+      .machine-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .machine-title { color: var(--navy); font-size: 15px; font-weight: 800; }
+      .machine-meta { margin-top: 4px; color: var(--muted); font-size: 12px; }
+      .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 9px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+      .badge:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+      .badge-open { color: #08754f; background: #e8f7ef; }
+      .badge-idle { color: #627186; background: #eff3f7; }
+      .machine-active { display: flex; justify-content: space-between; gap: 12px; align-items: end; padding-top: 15px; margin-top: 14px; border-top: 1px solid #edf1f6; }
+      .machine-operator { color: var(--muted); font-size: 11px; line-height: 1.5; }
+      .machine-operator strong { color: #34445a; font-size: 12px; }
+      .btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; border-radius: 10px; padding: 0 14px; color: white; background: var(--blue); font-size: 12px; font-weight: 800; transition: background .15s, transform .15s; }
+      .btn:hover { background: var(--blue-dark); }
+      .btn:active { transform: translateY(1px); }
+      .btn svg { width: 16px; height: 16px; }
+      .btn-secondary { color: #34445a; background: white; border-color: var(--border); }
+      .btn-secondary:hover { color: var(--navy); background: #f7f9fc; }
+      .btn-danger { background: #bd3342; }
+      .btn-danger:hover { background: #a92736; }
+      .btn-small { min-height: 34px; padding: 0 11px; font-size: 11px; }
+      .panel { padding: 20px; }
+      .empty { padding: 34px 20px; text-align: center; border: 1px dashed #cbd6e3; border-radius: 14px; background: #fbfcfe; }
+      .empty strong { display: block; color: var(--navy); font-size: 14px; }
+      .empty span { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .field { display: grid; gap: 6px; }
+      .field label { color: #405168; font-size: 11px; font-weight: 800; }
+      input, select, textarea { width: 100%; min-height: 42px; border: 1px solid #cbd6e3; border-radius: 9px; padding: 9px 11px; color: #263a53; background: white; font-size: 13px; }
+      textarea { min-height: 76px; resize: vertical; }
+      input:focus, select:focus, textarea:focus { border-color: var(--blue); outline: 3px solid #e6f0ff; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+      .form-grid .wide { grid-column: 1 / -1; }
+      .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 5px; }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: white; }
+      table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; }
+      th { padding: 12px 14px; color: #61728a; background: #f6f8fb; border-bottom: 1px solid var(--border); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+      td { padding: 13px 14px; color: #3b4c62; border-bottom: 1px solid #edf1f5; font-size: 12px; }
+      tr:last-child td { border-bottom: 0; }
+      .numeric { text-align: right; white-space: nowrap; }
+      .number { color: var(--navy); font-weight: 800; }
+      .oee-good { color: var(--green); font-weight: 800; }
+      .oee-low { color: var(--amber); font-weight: 800; }
+      .toolbar select, .toolbar input { width: auto; min-width: 155px; }
+      .shift-panel { margin-bottom: 20px; }
+      .shift-banner { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #edf1f6; }
+      .shift-meta { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      .tabs { display: flex; flex-wrap: wrap; gap: 7px; padding: 14px 0; }
+      .tabs button { min-height: 36px; border: 1px solid var(--border); border-radius: 9px; padding: 0 12px; color: #53647a; background: white; font-size: 11px; font-weight: 800; }
+      .tabs button.active { color: #fff; background: var(--navy); border-color: var(--navy); }
+      .event-list { display: grid; gap: 8px; margin-top: 16px; }
+      .event { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 11px 12px; border: 1px solid #e9eef4; border-radius: 11px; background: #fbfcfe; }
+      .event-type { color: var(--muted); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+      .event-detail { margin-top: 3px; color: #263a53; font-size: 12px; font-weight: 700; }
+      .event-time { color: var(--muted); font-size: 10px; }
+      .notice { margin-bottom: 16px; padding: 12px 14px; border: 1px solid #f0d7a5; border-radius: 12px; color: #80510b; background: #fff9e9; font-size: 12px; line-height: 1.5; }
+      .notice-error { border-color: #efb9bf; color: #8d1d2b; background: #fff1f2; }
+      .toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: min(420px, calc(100vw - 40px)); padding: 13px 16px; border-radius: 12px; color: white; background: #163d62; box-shadow: 0 10px 30px #102b4933; font-size: 12px; font-weight: 700; }
+      .toast.error { background: #a92838; }
+      .loading { display: grid; min-height: 60vh; place-items: center; text-align: center; color: var(--muted); }
+      .spinner { width: 24px; height: 24px; border: 3px solid #dce8f8; border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .admin-list { display: grid; gap: 8px; margin-top: 16px; }
+      .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #e9eef4; border-radius: 10px; padding: 10px 12px; color: #34445a; font-size: 12px; }
+      .admin-row small { display: block; margin-top: 3px; color: var(--muted); }
+      .help { color: var(--muted); font-size: 11px; line-height: 1.5; }
+      .divider { height: 1px; margin: 17px 0; background: #edf1f6; }
+      .notice-success { border-color: #b8e4ce; color: #16623f; background: #effaf4; }
+      @media (max-width: 860px) {
+        .topbar-inner { align-items: flex-start; flex-direction: column; gap: 10px; }
+        .nav { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+        .nav button { flex: 0 0 auto; }
+        .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 620px) {
+        .topbar-inner { padding: 11px 15px; }
+        .shell { padding: 22px 15px 40px; }
+        .page-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+        .machines { grid-template-columns: 1fr; }
+        .mini-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .kpi { padding: 15px; }
+        .kpi-value { font-size: 24px; }
+        .panel { padding: 15px; }
+        .shift-banner { flex-direction: column; }
+        .toolbar { width: 100%; }
+        .toolbar select, .toolbar input { flex: 1 1 140px; width: 100%; }
+        .machine-active { align-items: flex-start; flex-direction: column; }
+        .form-grid { grid-template-columns: 1fr; }
+        .form-grid .wide { grid-column: auto; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 21V8l5 3V6l5 3V3h8v18H3Z"></path><path d="M8 16h2m4 0h2m3 0h1"></path>
+            </svg>
+          </div>
+          <span>SEOND Produção</span>
+          <span id="identity" class="identity"></span>
+        </div>
+        <nav id="nav" class="nav" aria-label="Navegação principal"></nav>
+      </div>
+    </header>
+    <main id="app" class="shell">
+      <div class="loading"><div><div class="spinner"></div>Conectando à base central do SEOND…</div></div>
+    </main>
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script>
+      const APP = { page: 'dashboard', data: null, selectedShiftId: '', entryType: 'scrap', startMachineId: '', editingMachineId: '', reportMachine: 'ALL', reportShift: 'ALL', busy: false, formDirty: false, importJson: '' };
+      const NAV = [
+        ['dashboard', 'Visão geral'],
+        ['shifts', 'Apontamentos'],
+        ['reports', 'Relatórios'],
+        ['admin', 'Cadastros'],
+      ];
+      const ICONS = {
+        production: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15V9m4 6V5m4 10V8m4 7v-4"/></svg>',
+        shifts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h11a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1"/><path d="M8 2v5m8-5v5M3 9h18M8 13h8m-8 4h5"/></svg>',
+        scrap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16m-10 4v7m4-7v7M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>',
+        glue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z"/></svg>',
+        downtime: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      };
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      })[character]);
+      const formatNumber = (value, digits = 0) => Number(value || 0).toLocaleString('pt-BR', { maximumFractionDigits: digits });
+      const formatDate = (value) => {
+        if (!value) return '—';
+        const parts = String(value).slice(0, 10).split('-');
+        return parts.length === 3 ? parts.reverse().join('/') : value;
+      };
+      const formatTime = (value) => {
+        if (!value) return '—';
+        const text = String(value);
+        if (/^\d{2}:\d{2}$/.test(text)) return text;
+        const date = new Date(text);
+        return Number.isNaN(date.getTime()) ? text : date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      };
+      const machineFor = (id) => APP.data.machines.find((machine) => String(machine.id) === String(id));
+      const activeSessions = () => APP.data.sessions.filter((session) => session.status === 'EM_ANDAMENTO');
+      const finishedSessions = () => APP.data.sessions.filter((session) => session.status === 'FINALIZADO');
+
+      function serverCall(name, ...args) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const timeout = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            reject(new Error('O Apps Script não respondeu após 25 segundos. Confira se a implantação está ativa, se você autorizou o projeto e se o acesso corresponde à sua conta.'));
+          }, 25000);
+          const succeed = (value) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            resolve(value);
+          };
+          const fail = (error) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            reject(new Error(error && error.message ? error.message : 'Falha ao falar com o servidor Apps Script.'));
+          };
+          try {
+            const runner = google.script.run
+              .withSuccessHandler(succeed)
+              .withFailureHandler(fail);
+            runner[name].apply(runner, args);
+          } catch (error) {
+            fail(error);
+          }
+        });
+      }
+
+      function toast(message, error = false) {
+        const element = $('#toast');
+        element.textContent = message;
+        element.className = 'toast' + (error ? ' error' : '');
+        element.hidden = false;
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => { element.hidden = true; }, 4200);
+      }
+
+      async function loadData(sinceRevision) {
+        try {
+          const result = await serverCall('getAppData', sinceRevision);
+          if (result.unchanged) return;
+          APP.data = result;
+          $('#identity').textContent = result.user.email + (result.canAdmin ? ' · Administração' : '');
+          render();
+        } catch (error) {
+          $('#app').innerHTML = '<div class="empty"><strong>Não foi possível carregar o SEOND</strong><span>' +
+            escapeHtml(error.message) + '</span><span class="help">Para um teste isolado com Gmail pessoal, publique como “executar como usuário que acessa” e permita acesso a contas Google. O projeto de teste deve usar dados fictícios; a publicação corporativa deve continuar restrita ao domínio da empresa.</span></div>';
+          toast(error.message, true);
+        }
+      }
+
+      async function mutate(command, payload) {
+        if (APP.busy) return false;
+        APP.busy = true;
+        const controls = $$('button, input, select, textarea', document).filter((element) =>
+          element.closest('#app') || element.closest('.modal-overlay'));
+        const disabledStates = controls.map((element) => element.disabled);
+        controls.forEach((element) => { element.disabled = true; });
+        const status = $('.page-head .help, .page-head .badge');
+        const previousStatus = status ? { text: status.textContent, className: status.className } : null;
+        if (status) {
+          status.className = 'badge badge-open';
+          status.textContent = 'Salvando no servidor';
+        }
+        try {
+          const response = await serverCall('mutate', command, payload);
+          APP.data = response.data;
+          APP.busy = false;
+          if (command === 'saveMachine') APP.editingMachineId = '';
+          if (command === 'startShift') APP.selectedShiftId = response.result.id;
+          if (command === 'finishShift') {
+            APP.selectedShiftId = '';
+            APP.page = 'dashboard';
+          }
+          render();
+          toast('Alterações salvas na base central.');
+          return true;
+        } catch (error) {
+          APP.busy = false;
+          controls.forEach((element, index) => { element.disabled = disabledStates[index]; });
+          if (status && previousStatus) {
+            status.textContent = previousStatus.text;
+            status.className = previousStatus.className;
+          }
+          toast(error.message, true);
+          return false;
+        }
+      }
+
+      function render() {
+        if (!APP.data) return;
+        APP.formDirty = false;
+        renderNavigation();
+        const titles = {
+          dashboard: ['PAINEL DE PRODUÇÃO', 'Visão geral', 'Acompanhamento consolidado das máquinas, turnos e indicadores.'],
+          shifts: ['OPERAÇÃO', 'Apontamentos de turno', 'Abra um turno por máquina e registre ocorrências durante a produção.'],
+          reports: ['ANÁLISE', 'Relatórios de produção', 'Consulte turnos finalizados, filtre resultados e exporte os dados.'],
+          admin: ['CONFIGURAÇÃO', 'Cadastros e segurança', 'Gerencie máquinas, operadores, acessos e migração de histórico.'],
+        };
+        const heading = titles[APP.page];
+        $('#app').innerHTML = `
+          <div class="page-head">
+            <div><div class="eyebrow">${heading[0]}</div><h1>${heading[1]}</h1><p class="subhead">${heading[2]}</p></div>
+            ${APP.busy ? '<span class="badge badge-open">Salvando no servidor</span>' : '<span class="help">Dados compartilhados · revisão ' + APP.data.revision + '</span>'}
+          </div>
+          ${APP.page === 'dashboard' ? renderDashboard() : ''}
+          ${APP.page === 'shifts' ? renderShifts() : ''}
+          ${APP.page === 'reports' ? renderReports() : ''}
+          ${APP.page === 'admin' ? renderAdmin() : ''}
+        `;
+      }
+
+      function renderNavigation() {
+        $('#nav').innerHTML = NAV.filter(([id]) => id !== 'admin' || APP.data.canAdmin).map(([id, label]) =>
+          `<button type="button" class="${APP.page === id ? 'active' : ''}" data-action="navigate" data-page="${id}" aria-current="${APP.page === id ? 'page' : 'false'}">${label}</button>`
+        ).join('');
+      }
+
+      function renderDashboard() {
+        const history = finishedSessions();
+        const kg = history.reduce((sum, item) => sum + Number(item.grossProductionKg || 0), 0);
+        const scrap = history.reduce((sum, item) => sum + item.scraps.reduce((subtotal, entry) => subtotal + Number(entry.weightKg || 0), 0), 0);
+        const avgOee = history.length ? history.reduce((sum, item) => sum + Number(item.calculatedOee || 0), 0) / history.length : 0;
+        const live = activeSessions();
+        return `
+          <div class="grid kpis">
+            ${kpi('Turnos em andamento', live.length, 'Máquinas com apontamento aberto', 'shifts')}
+            ${kpi('Produção registrada', formatNumber(kg / 1000, 2) + ' t', 'Somente turnos finalizados', 'production')}
+            ${kpi('OEE médio', formatNumber(avgOee, 1) + '%', history.length + ' turnos finalizados', 'production')}
+            ${kpi('Refugo acumulado', formatNumber(scrap) + ' kg', 'Histórico de turnos finalizados', 'scrap')}
+          </div>
+          <section class="section">
+            <div class="section-head"><div><h2>Status das máquinas</h2><p>Um turno ativo por máquina; máquinas diferentes podem operar simultaneamente.</p></div></div>
+            ${renderMachineCards()}
+          </section>
+          <section class="section">
+            <div class="section-head"><h2>Últimos turnos encerrados</h2><button class="btn btn-secondary btn-small" data-action="navigate" data-page="reports">Ver histórico completo</button></div>
+            ${renderSessionTable(history.slice().reverse().slice(0, 5))}
+          </section>
+        `;
+      }
+
+      function kpi(label, value, note, icon) {
+        return `<article class="card kpi"><div class="kpi-label">${label}<span class="kpi-icon">${ICONS[icon]}</span></div><div class="kpi-value">${value}</div><div class="kpi-note">${note}</div></article>`;
+      }
+
+      function renderMachineCards() {
+        if (!APP.data.machines.length) return '<div class="empty"><strong>Nenhuma máquina cadastrada</strong><span>Um administrador pode incluir máquinas na área Cadastros.</span></div>';
+        return `<div class="grid machines">${APP.data.machines.map((machine) => {
+          const shift = activeSessions().find((item) => String(item.machineId) === String(machine.id));
+          return `<article class="card machine">
+            <div class="machine-top"><div><div class="machine-title">${escapeHtml(machine.name)}</div><div class="machine-meta">${escapeHtml(machine.sector)} · Meta ${formatNumber(machine.targetSpeed)} ${escapeHtml(machine.speedUnit)}</div></div>
+              <span class="badge ${shift ? 'badge-open' : 'badge-idle'}">${shift ? 'Em produção' : 'Disponível'}</span>
+            </div>
+            <div class="machine-active">${shift
+              ? `<div class="machine-operator"><strong>${escapeHtml(shift.shift)} · ${escapeHtml(shift.operatorName)}</strong><br>Aberto às ${formatTime(shift.startedAt)} · Planejado ${formatNumber(shift.plannedMinutes)} min</div><button class="btn btn-small" data-action="open-shift" data-id="${escapeHtml(shift.id)}">Abrir apontamento</button>`
+              : `<div class="machine-operator">Pronta para iniciar um novo turno nesta máquina.</div><button class="btn btn-small" data-action="start" data-id="${escapeHtml(machine.id)}">Iniciar turno</button>`
+            }</div>
+          </article>`;
+        }).join('')}</div>`;
+      }
+
+      function renderShifts() {
+        const selected = APP.data.sessions.find((item) => item.id === APP.selectedShiftId && item.status === 'EM_ANDAMENTO');
+        return `
+          ${selected ? renderShiftDetail(selected) : ''}
+          <section class="section"><div class="section-head"><div><h2>Máquinas e turnos ativos</h2><p>Os apontamentos ficam vinculados à máquina e são sincronizados para todos os usuários.</p></div></div>
+            ${renderMachineCards()}
+          </section>
+          <section class="section"><div class="section-head"><h2>Turnos encerrados recentemente</h2></div>
+            ${renderSessionTable(finishedSessions().slice().reverse().slice(0, 10))}
+          </section>
+        `;
+      }
+
+      function renderShiftDetail(shift) {
+        const machine = machineFor(shift.machineId);
+        const events = [...shift.scraps, ...shift.glueConsumptions, ...shift.downtimes]
+          .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+        const eventForm = renderEventForm();
+        const finishForm = shift.showFinish ? renderFinishForm(shift) : '';
+        return `
+          <section class="card panel shift-panel">
+            <div class="shift-banner">
+              <div><span class="badge badge-open">TURNO EM ANDAMENTO</span><h2 style="margin-top:9px">${escapeHtml(machine ? machine.name : shift.machineId)}</h2>
+                <p class="shift-meta">${escapeHtml(shift.shift)} · ${formatDate(shift.date)} · Operador: <strong>${escapeHtml(shift.operatorName)}</strong><br>Abertura ${formatTime(shift.startedAt)} · Tempo planejado ${formatNumber(shift.plannedMinutes)} min</p>
+              </div>
+              <button class="btn btn-danger" data-action="show-finish" data-id="${escapeHtml(shift.id)}">Encerrar turno</button>
+            </div>
+            <div class="grid kpis mini-kpis" style="margin:15px 0 0">
+              ${kpi('Refugo', formatNumber(shift.scraps.reduce((sum, item) => sum + Number(item.weightKg || 0), 0)) + ' kg', shift.scraps.length + ' lançamentos', 'scrap')}
+              ${kpi('Consumo de cola', formatNumber(shift.glueConsumptions.reduce((sum, item) => sum + Number(item.litersOrKg || 0), 0)) + ' kg/L', shift.glueConsumptions.length + ' lançamentos', 'glue')}
+              ${kpi('Paradas', formatNumber(shift.downtimes.reduce((sum, item) => sum + Number(item.durationMinutes || 0), 0)) + ' min', shift.downtimes.length + ' lançamentos', 'downtime')}
+            </div>
+            <div class="tabs">
+              ${[['scrap','Refugo'],['glue','Consumo de cola'],['downtime','Paradas']].map(([type,label]) => `<button class="${APP.entryType === type ? 'active' : ''}" data-action="entry-tab" data-type="${type}">${label}</button>`).join('')}
+            </div>
+            ${eventForm}
+            ${finishForm}
+            <div class="section"><div class="section-head"><h3>Histórico deste turno</h3><span class="help">${events.length} ocorrências</span></div>
+              ${events.length ? `<div class="event-list">${events.map((event) => renderEvent(event, shift)).join('')}</div>` : '<div class="empty"><strong>Nenhuma ocorrência registrada</strong><span>Os lançamentos aparecerão aqui e ficarão salvos na base central.</span></div>'}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderEventForm() {
+        if (APP.entryType === 'scrap') return `
+          <form id="event-form" class="form-grid">
+            <div class="field"><label for="event-amount">Peso do refugo (kg) *</label><input id="event-amount" name="amount" type="number" step="0.1" min="0.1" required placeholder="Ex.: 120,5"></div>
+            <div class="field"><label for="event-wave">Composição / onda *</label><select id="event-wave" name="wave" required>${['Onda B','Onda C','Onda BC (Triplex)','Onda E (Micro)'].map((value) => `<option>${value}</option>`).join('')}</select></div>
+            <div class="field"><label for="event-reason">Motivo *</label><select id="event-reason" name="reason" required>${APP.data.config.defects.filter((item) => item.category === 'REFUGO').map((item) => `<option>${escapeHtml(item.title)}</option>`).join('')}</select></div>
+            <div class="field"><label for="event-note">Observação</label><input id="event-note" name="observation" maxlength="240" placeholder="Detalhe opcional"></div>
+            <div class="form-actions wide"><button class="btn" ${APP.busy ? 'disabled' : ''}>Registrar refugo</button></div>
+          </form>`;
+        if (APP.entryType === 'glue') return `
+          <form id="event-form" class="form-grid">
+            <div class="field"><label for="event-amount">Quantidade (kg ou L) *</label><input id="event-amount" name="amount" type="number" step="0.1" min="0.1" required placeholder="Ex.: 350"></div>
+            <div class="field"><label for="event-batch">Lote / tanque *</label><input id="event-batch" name="batch" maxlength="80" required placeholder="Ex.: TQ-01"></div>
+            <div class="field"><label for="event-viscosity">Viscosidade</label><input id="event-viscosity" name="viscosity" maxlength="40" placeholder="Ex.: 28s"></div>
+            <div class="form-actions wide"><button class="btn" ${APP.busy ? 'disabled' : ''}>Registrar consumo</button></div>
+          </form>`;
+        return `
+          <form id="event-form" class="form-grid">
+            <div class="field"><label for="event-reason">Motivo *</label><select id="event-reason" name="reason" required>${APP.data.config.defects.filter((item) => item.category === 'PARADA').map((item) => `<option>${escapeHtml(item.title)}</option>`).join('')}</select></div>
+            <div class="field"><label for="event-amount">Duração (minutos) *</label><input id="event-amount" name="amount" type="number" step="1" min="1" required placeholder="Ex.: 20"></div>
+            <div class="field wide"><label for="event-note">Observação</label><input id="event-note" name="observation" maxlength="240" placeholder="Detalhe opcional"></div>
+            <div class="form-actions wide"><button class="btn" ${APP.busy ? 'disabled' : ''}>Registrar parada</button></div>
+          </form>`;
+      }
+
+      function renderFinishForm(shift) {
+        return `<div class="divider"></div><form id="finish-form" class="form-grid">
+          <div class="field"><label for="finish-gross">Produção bruta do turno (kg) *</label><input id="finish-gross" name="gross" type="number" min="0.1" step="0.1" required placeholder="Ex.: 55000"></div>
+          <div class="field"><label for="finish-speed">Velocidade média (${escapeHtml((machineFor(shift.machineId) || {}).speedUnit || 'm/min')}) *</label><input id="finish-speed" name="speed" type="number" min="0.1" step="0.1" required placeholder="Meta ${formatNumber((machineFor(shift.machineId) || {}).targetSpeed)}"></div>
+          <p class="help wide">O OEE usa os ${formatNumber(shift.plannedMinutes)} minutos planejados para este turno, descontando as paradas registradas. O tempo planejado foi informado na abertura.</p>
+          <div class="form-actions wide"><button type="button" class="btn btn-secondary" data-action="cancel-finish" data-id="${escapeHtml(shift.id)}">Cancelar</button><button class="btn btn-danger" ${APP.busy ? 'disabled' : ''}>Confirmar encerramento</button></div>
+        </form>`;
+      }
+
+      function renderEvent(event, shift) {
+        const typeLabel = { scrap: 'Refugo', glue: 'Cola', downtime: 'Parada' }[event.type] || 'Ocorrência';
+        const detail = event.type === 'scrap'
+          ? `${formatNumber(event.weightKg, 1)} kg · ${escapeHtml(event.reason)} · ${escapeHtml(event.wave)}`
+          : event.type === 'glue'
+            ? `${formatNumber(event.litersOrKg, 1)} kg/L · lote ${escapeHtml(event.batchCode)}`
+            : `${formatNumber(event.durationMinutes)} min · ${escapeHtml(event.category || event.reason)}`;
+        const timestamp = formatTime(event.timestamp || event.startTime);
+        return `<article class="event"><div><div class="event-type">${typeLabel} · ${timestamp}</div><div class="event-detail">${detail}</div>${event.observation ? `<div class="help">${escapeHtml(event.observation)}</div>` : ''}</div>
+          <button class="btn btn-secondary btn-small" title="Remover ocorrência" aria-label="Remover ${typeLabel.toLowerCase()} registrado às ${timestamp}" data-action="delete-event" data-shift="${escapeHtml(shift.id)}" data-id="${escapeHtml(event.id)}">Remover</button>
+        </article>`;
+      }
+
+      function renderReports() {
+        const sessions = finishedSessions().filter((session) =>
+          (APP.reportMachine === 'ALL' || String(session.machineId) === APP.reportMachine) &&
+          (APP.reportShift === 'ALL' || session.shift === APP.reportShift)
+        ).slice().reverse();
+        return `<div class="toolbar" style="margin-bottom:14px">
+          <select aria-label="Filtrar por máquina" id="report-machine"><option value="ALL">Todas as máquinas</option>${APP.data.machines.map((item) => `<option value="${escapeHtml(item.id)}" ${String(item.id) === APP.reportMachine ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}</select>
+          <select aria-label="Filtrar por turno" id="report-shift"><option value="ALL">Todos os turnos</option>${['1º Turno','2º Turno','3º Turno'].map((item) => `<option ${item === APP.reportShift ? 'selected' : ''}>${item}</option>`).join('')}</select>
+          <button class="btn btn-secondary" data-action="export-csv">Exportar CSV</button>
+          <button class="btn btn-secondary" data-action="export-json">Baixar backup JSON</button>
+        </div>${renderSessionTable(sessions)}`;
+      }
+
+      function renderSessionTable(sessions) {
+        if (!sessions.length) return '<div class="empty"><strong>Nenhum turno finalizado para este filtro</strong><span>Quando os turnos forem encerrados, o histórico aparecerá aqui.</span></div>';
+        return `<div class="table-wrap"><table><thead><tr><th>Data / turno</th><th>Máquina</th><th>Operador</th><th class="numeric">Produção bruta</th><th class="numeric">Refugo</th><th class="numeric">OEE</th><th class="numeric">Paradas</th></tr></thead><tbody>
+          ${sessions.map((session) => {
+            const machine = machineFor(session.machineId);
+            const scrap = session.scraps.reduce((sum, item) => sum + Number(item.weightKg || 0), 0);
+            const down = session.downtimes.reduce((sum, item) => sum + Number(item.durationMinutes || 0), 0);
+            return `<tr><td><span class="number">${formatDate(session.date)}</span><br><span class="help">${escapeHtml(session.shift)}</span></td><td>${escapeHtml(machine ? machine.name : session.machineId)}</td><td>${escapeHtml(session.operatorName)}</td><td class="numeric">${formatNumber(session.grossProductionKg)} kg</td><td class="numeric">${formatNumber(scrap)} kg</td><td class="numeric ${session.calculatedOee >= (machine ? machine.targetOee : 85) ? 'oee-good' : 'oee-low'}">${formatNumber(session.calculatedOee, 1)}%</td><td class="numeric">${formatNumber(down)} min</td></tr>`;
+          }).join('')}
+        </tbody></table></div>`;
+      }
+
+      function renderAdmin() {
+        if (!APP.data.canAdmin) return '<div class="empty"><strong>Acesso administrativo necessário</strong><span>Entre com uma conta autorizada pela administração do SEOND.</span></div>';
+        const editingMachine = APP.data.machines.find((item) => String(item.id) === String(APP.editingMachineId));
+        return `
+          <div class="notice">As configurações e os registros administrativos ficam protegidos no servidor. Os turnos encerrados e as ocorrências removidas permanecem no histórico de auditoria.</div>
+          <section class="card panel">
+            <div class="section-head"><div><h2>Máquinas e metas</h2><p>Defina o tempo planejado por turno, ajustável pelo operador na abertura.</p></div></div>
+            <form id="machine-form" class="form-grid">
+              <input type="hidden" name="id" value="${escapeHtml(editingMachine ? editingMachine.id : '')}">
+              <div class="field"><label for="machine-name">Nome da máquina *</label><input id="machine-name" name="name" required maxlength="100" placeholder="Ex.: Onduladeira SEOND 02" value="${escapeHtml(editingMachine ? editingMachine.name : '')}"></div>
+              <div class="field"><label for="machine-sector">Setor *</label><select id="machine-sector" name="sector">${APP.data.config.sectors.map((sector) => `<option ${editingMachine && sector === editingMachine.sector ? 'selected' : ''}>${escapeHtml(sector)}</option>`).join('')}</select></div>
+              <div class="field"><label for="machine-speed">Meta de velocidade *</label><input id="machine-speed" name="targetSpeed" type="number" min="0.1" step="0.1" required value="${escapeHtml(editingMachine ? editingMachine.targetSpeed : 150)}"></div>
+              <div class="field"><label for="machine-unit">Unidade</label><select id="machine-unit" name="speedUnit">${['m/min','chapas/h','caixas/min'].map((unit) => `<option ${editingMachine && unit === editingMachine.speedUnit ? 'selected' : ''}>${unit}</option>`).join('')}</select></div>
+              <div class="field"><label for="machine-oee">Meta OEE (%)</label><input id="machine-oee" name="targetOee" type="number" min="0" max="100" step="0.1" required value="${escapeHtml(editingMachine ? editingMachine.targetOee : 85)}"></div>
+              <div class="field"><label for="planned1">Planejado · 1º turno (min)</label><input id="planned1" name="planned1" type="number" min="1" max="1440" step="1" required value="${escapeHtml(editingMachine ? editingMachine.planned1 : 480)}"></div>
+              <div class="field"><label for="planned2">Planejado · 2º turno (min)</label><input id="planned2" name="planned2" type="number" min="1" max="1440" step="1" required value="${escapeHtml(editingMachine ? editingMachine.planned2 : 480)}"></div>
+              <div class="field"><label for="planned3">Planejado · 3º turno (min)</label><input id="planned3" name="planned3" type="number" min="1" max="1440" step="1" required value="${escapeHtml(editingMachine ? editingMachine.planned3 : 480)}"></div>
+              <div id="machine-status" class="help wide" role="status" aria-live="polite"></div>
+              <div class="form-actions wide">${editingMachine ? '<button type="button" class="btn btn-secondary" data-action="cancel-machine-edit">Cancelar edição</button>' : ''}<button type="button" class="btn" data-action="save-machine">${editingMachine ? 'Salvar alterações' : 'Cadastrar máquina'}</button></div>
+            </form>
+            <div class="admin-list">${APP.data.machines.map((item) => `<div class="admin-row"><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.sector)} · Meta ${formatNumber(item.targetSpeed)} ${escapeHtml(item.speedUnit)} · OEE ${formatNumber(item.targetOee,1)}%</small></div><span class="toolbar"><button class="btn btn-secondary btn-small" data-action="edit-machine" data-id="${escapeHtml(item.id)}">Editar</button><button class="btn btn-secondary btn-small" data-action="deactivate-machine" data-id="${escapeHtml(item.id)}">Desativar</button></span></div>`).join('')}</div>
+          </section>
+          <section class="card panel section">
+            <div class="section-head"><div><h2>Operadores</h2><p>O acesso ao app usa a conta corporativa; o nome selecionado identifica o responsável pelo turno.</p></div></div>
+            <form id="operator-form" class="form-grid">
+              <div class="field"><label for="operator-name">Nome completo *</label><input id="operator-name" name="name" required maxlength="100"></div>
+              <div class="field"><label for="operator-registration">Matrícula *</label><input id="operator-registration" name="registration" required maxlength="30"></div>
+              <div class="field"><label for="operator-sector">Setor *</label><select id="operator-sector" name="sector">${APP.data.config.sectors.map((sector) => `<option>${escapeHtml(sector)}</option>`).join('')}</select></div>
+              <div class="form-actions wide"><button class="btn">Cadastrar operador</button></div>
+            </form>
+            <div class="admin-list">${APP.data.operators.map((item) => `<div class="admin-row"><div><strong>${escapeHtml(item.name)}</strong><small>Matrícula ${escapeHtml(item.registration)} · ${escapeHtml(item.sector)}</small></div><button class="btn btn-secondary btn-small" data-action="deactivate-operator" data-id="${escapeHtml(item.id)}">Desativar</button></div>`).join('')}</div>
+          </section>
+          <section class="card panel section">
+            <div class="section-head"><div><h2>Administradores</h2><p>Apenas contas do domínio corporativo podem receber acesso administrativo.</p></div></div>
+            <form id="admin-form" class="toolbar"><input name="email" type="email" required placeholder="nome@empresa.com"><button class="btn">Adicionar administrador</button></form>
+            <div class="admin-list">${APP.data.adminEmails.map((email) => `<div class="admin-row"><strong>${escapeHtml(email)}</strong><span class="badge badge-open">Administrador</span></div>`).join('')}</div>
+            <div class="divider"></div>
+            <button class="btn btn-secondary" data-action="backup-trigger">Ativar backup diário no Drive</button>
+          </section>
+          <section class="card panel section">
+            <div class="section-head"><div><h2>Migrar histórico</h2><p>Importe um backup JSON do SEOND. A prévia não altera os dados; a importação ignora IDs já existentes.</p></div></div>
+            <div class="field"><label for="legacy-file">Arquivo JSON de exportação</label><input id="legacy-file" type="file" accept=".json,application/json"></div>
+            <div id="import-preview" class="help" style="margin-top:10px">Selecione o arquivo para validar o conteúdo antes de importar.</div>
+            <div class="form-actions" style="margin-top:10px"><button class="btn btn-secondary" data-action="preview-import">Validar arquivo</button><button id="confirm-import" class="btn" data-action="import" disabled>Importar registros</button></div>
+          </section>
+        `;
+      }
+
+      function collectForm(form) {
+        return Object.fromEntries(new FormData(form).entries());
+      }
+
+      $('#nav').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action="navigate"]');
+        if (!button) return;
+        APP.page = button.dataset.page;
+        APP.selectedShiftId = '';
+        APP.importJson = '';
+        APP.formDirty = false;
+        render();
+      });
+
+      ['input', 'change'].forEach((eventName) => {
+        document.addEventListener(eventName, (event) => {
+          if (event.target.closest('form') || event.target.id === 'legacy-file') APP.formDirty = true;
+        });
+      });
+
+      $('#app').addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-action]');
+        if (!button || APP.busy) return;
+        const action = button.dataset.action;
+        if (action === 'navigate') {
+          APP.page = button.dataset.page; APP.selectedShiftId = ''; render();
+        } else if (action === 'start') {
+          APP.startMachineId = button.dataset.id; renderStartDialog();
+        } else if (action === 'open-shift') {
+          APP.page = 'shifts'; APP.selectedShiftId = button.dataset.id; render();
+        } else if (action === 'edit-machine') {
+          APP.editingMachineId = button.dataset.id; render();
+        } else if (action === 'cancel-machine-edit') {
+          APP.editingMachineId = ''; render();
+        } else if (action === 'save-machine') {
+          const form = $('#machine-form');
+          if (form && form.reportValidity()) await saveMachineForm(form);
+        } else if (action === 'entry-tab') {
+          APP.entryType = button.dataset.type; render();
+        } else if (action === 'delete-event') {
+          if (confirm('Remover esta ocorrência do turno? A ação ficará registrada na auditoria.')) {
+            await mutate('deleteEvent', { shiftId: button.dataset.shift, eventId: button.dataset.id });
+          }
+        } else if (action === 'show-finish') {
+          const shift = APP.data.sessions.find((item) => item.id === button.dataset.id);
+          if (shift) { shift.showFinish = true; render(); }
+        } else if (action === 'cancel-finish') {
+          const shift = APP.data.sessions.find((item) => item.id === button.dataset.id);
+          if (shift) { shift.showFinish = false; render(); }
+        } else if (action === 'export-csv') {
+          exportCsv();
+        } else if (action === 'export-json') {
+          exportJson();
+        } else if (action === 'deactivate-machine' || action === 'deactivate-operator') {
+          if (confirm('Desativar este cadastro? Os registros históricos serão preservados.')) {
+            await mutate(action, { id: button.dataset.id });
+          }
+        } else if (action === 'backup-trigger') {
+          try { toast(await serverCall('installDailyBackupTrigger')); } catch (error) { toast(error.message, true); }
+        } else if (action === 'preview-import') {
+          await previewImport();
+        } else if (action === 'import') {
+          await confirmImport();
+        }
+      });
+
+      document.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!form || form.tagName !== 'FORM') return;
+        event.preventDefault();
+        if (form.id === 'start-form') {
+          const values = collectForm(form);
+          const operator = APP.data.operators.find((item) => String(item.registration) === values.operatorRegistration);
+          if (!operator) return toast('Selecione um operador ativo.', true);
+          await mutate('startShift', Object.assign(values, {
+            machineId: APP.startMachineId,
+            operatorName: operator.name,
+            plannedMinutes: Number(values.plannedMinutes),
+          }));
+        } else if (form.id === 'event-form') {
+          const values = collectForm(form);
+          const shiftId = APP.selectedShiftId;
+          const type = APP.entryType;
+          const entry = type === 'scrap'
+            ? { weightKg: Number(values.amount), wave: values.wave, reason: values.reason, observation: values.observation }
+            : type === 'glue'
+              ? { litersOrKg: Number(values.amount), batchCode: values.batch, viscosity: values.viscosity }
+              : { durationMinutes: Number(values.amount), category: values.reason, observation: values.observation };
+          await mutate('addEvent', { shiftId, type, entry });
+        } else if (form.id === 'finish-form') {
+          const values = collectForm(form);
+          await mutate('finishShift', {
+            shiftId: APP.selectedShiftId,
+            grossProductionKg: Number(values.gross),
+            avgSpeed: Number(values.speed),
+          });
+        } else if (form.id === 'machine-form') {
+          await saveMachineForm(form);
+        } else if (form.id === 'operator-form') {
+          if (await mutate('saveOperator', collectForm(form))) form.reset();
+        } else if (form.id === 'admin-form') {
+          if (await mutate('saveAdmin', Object.assign(collectForm(form), { active: true }))) form.reset();
+        }
+      });
+
+      async function saveMachineForm(form) {
+        const status = $('#machine-status', form);
+        status.textContent = 'Enviando cadastro ao servidor…';
+        status.className = 'help wide';
+        try {
+          const saved = await mutate('saveMachine', collectForm(form));
+          if (!saved) {
+            status.textContent = $('#toast').textContent || 'Não foi possível salvar. Confira a implantação e tente novamente.';
+            status.className = 'notice notice-error wide';
+          }
+        } catch (error) {
+          status.textContent = error.message || 'Não foi possível preparar o cadastro.';
+          status.className = 'notice notice-error wide';
+          toast(status.textContent, true);
+        }
+      }
+
+      function renderStartDialog() {
+        const machine = machineFor(APP.startMachineId);
+        if (!machine) return;
+        const shiftMinutes = {
+          '1º Turno': machine.planned1,
+          '2º Turno': machine.planned2,
+          '3º Turno': machine.planned3,
+        };
+        const today = new Date();
+        const localDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.innerHTML = `<section class="card panel modal">
+          <div class="section-head"><div><div class="eyebrow">ABERTURA</div><h2>Iniciar turno · ${escapeHtml(machine.name)}</h2></div><button class="btn btn-secondary btn-small" data-close>Fechar</button></div>
+          <p class="subhead" style="margin-bottom:16px">Este é o único turno que poderá ficar aberto nesta máquina. Outras máquinas podem ter turnos ativos ao mesmo tempo.</p>
+          <form id="start-form" class="form-grid">
+            <div class="field"><label for="start-date">Data de produção *</label><input id="start-date" name="date" type="date" required value="${localDate}"></div>
+            <div class="field"><label for="start-shift">Identificação do turno *</label><select id="start-shift" name="shift">${APP.data.config.shiftNames.map((name) => `<option>${escapeHtml(name)}</option>`).join('')}</select></div>
+            <div class="field wide"><label for="start-operator">Operador responsável *</label><select id="start-operator" name="operatorRegistration" required>${APP.data.operators.map((item) => `<option value="${escapeHtml(item.registration)}">${escapeHtml(item.name)} · Matrícula ${escapeHtml(item.registration)} · ${escapeHtml(item.sector)}</option>`).join('')}</select></div>
+            <div class="field wide"><label for="start-planned">Tempo planejado de produção (minutos) *</label><input id="start-planned" name="plannedMinutes" type="number" min="1" max="1440" step="1" required value="${escapeHtml(shiftMinutes['1º Turno'] || 480)}"><span class="help">Pré-preenchido conforme o cadastro da máquina; ajuste para este revezamento se necessário. Pausas planejadas não devem ser incluídas.</span></div>
+            <div class="form-actions wide"><button type="button" class="btn btn-secondary" data-close>Cancelar</button><button class="btn">Abrir apontamento</button></div>
+          </form>
+        </section>`;
+        document.body.appendChild(overlay);
+        overlay.addEventListener('click', (event) => {
+          if (event.target === overlay || event.target.closest('[data-close]')) {
+            overlay.remove();
+            APP.formDirty = false;
+          }
+        });
+        $('#start-shift', overlay).addEventListener('change', (event) => {
+          $('#start-planned', overlay).value = shiftMinutes[event.target.value] || 480;
+        });
+        $('#start-form', overlay).addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const values = collectForm(form);
+          const operator = APP.data.operators.find((item) => String(item.registration) === values.operatorRegistration);
+          if (!operator) return toast('Selecione um operador ativo.', true);
+          const saved = await mutate('startShift', Object.assign(values, {
+            machineId: APP.startMachineId,
+            operatorName: operator.name,
+            plannedMinutes: Number(values.plannedMinutes),
+          }));
+          if (saved) overlay.remove();
+        });
+      }
+
+      async function previewImport() {
+        const file = $('#legacy-file');
+        if (!file || !file.files || !file.files[0]) return toast('Selecione primeiro um arquivo JSON.', true);
+        try {
+          APP.importJson = await file.files[0].text();
+          const preview = await serverCall('previewLegacyImport', APP.importJson);
+          $('#import-preview').innerHTML = `<div class="notice notice-success">Prévia: ${preview.sessions} turnos finalizados, ${preview.activeSessions} em andamento, ${preview.machines} máquinas e ${preview.operators} operadores encontrados. ${preview.dateRange ? `Datas ${formatDate(preview.dateRange.first)} a ${formatDate(preview.dateRange.last)}.` : ''}<br>${escapeHtml(preview.warning)}</div>`;
+          $('#confirm-import').disabled = preview.sessions + preview.activeSessions === 0;
+        } catch (error) {
+          $('#import-preview').textContent = error.message;
+          $('#confirm-import').disabled = true;
+        }
+      }
+
+      async function confirmImport() {
+        if (!APP.importJson) return toast('Valide um arquivo antes de importar.', true);
+        if (!confirm('Confirma a importação? Turnos com IDs já existentes serão ignorados e o histórico original será preservado.')) return;
+        if (await mutate('importLegacy', { rawJson: APP.importJson })) APP.importJson = '';
+      }
+
+      function exportCsv() {
+        const rows = finishedSessions().map((session) => {
+          const machine = machineFor(session.machineId);
+          const scrap = session.scraps.reduce((sum, item) => sum + Number(item.weightKg || 0), 0);
+          const downtime = session.downtimes.reduce((sum, item) => sum + Number(item.durationMinutes || 0), 0);
+          return [session.date, session.shift, machine ? machine.name : session.machineId, session.operatorName, session.grossProductionKg, scrap, session.avgSpeed, session.calculatedOee, downtime];
+        });
+        const csv = ['Data;Turno;Máquina;Operador;Produção bruta kg;Refugo kg;Velocidade média;OEE %;Paradas min', ...rows.map((row) => row.map(csvCell).join(';'))].join('\r\n');
+        download('\uFEFF' + csv, 'text/csv;charset=utf-8', 'relatorio-seond-' + localIsoDate() + '.csv');
+      }
+
+      function exportJson() {
+        const history = finishedSessions();
+        const activeShifts = activeSessions();
+        const exportData = {
+          machines: APP.data.machines,
+          adminConfig: {
+            sectors: APP.data.config.sectors,
+            operators: APP.data.operators,
+            defects: APP.data.config.defects,
+            corporateEmails: APP.data.config.corporateEmails,
+          },
+          activeShifts: activeShifts,
+          activeShift: activeShifts.length === 1 ? activeShifts[0] : null,
+          history: history,
+          exportedAt: new Date().toISOString(),
+          schema: 'seond-export-v1',
+        };
+        download(JSON.stringify(exportData, null, 2), 'application/json;charset=utf-8', 'backup-seond-' + localIsoDate() + '.json');
+      }
+
+      function csvCell(value) {
+        let text = String(value == null ? '' : value);
+        if (/^[=+\-@]/.test(text)) text = "'" + text;
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+
+      function localIsoDate() {
+        const date = new Date();
+        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+      }
+
+      function download(content, type, filename) {
+        const url = URL.createObjectURL(new Blob([content], { type: type }));
+        const link = document.createElement('a');
+        link.href = url; link.download = filename; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function refresh() {
+        if (!APP.data || APP.busy || APP.formDirty || APP.importJson) return;
+        try {
+          const response = await serverCall('getAppData', APP.data.revision);
+          if (!response.unchanged && response.revision >= APP.data.revision) {
+            const selected = APP.selectedShiftId;
+            APP.data = response;
+            APP.selectedShiftId = selected;
+            $('#identity').textContent = response.user.email + (response.canAdmin ? ' · Administração' : '');
+            render();
+          }
+        } catch (error) {
+          toast('Falha de sincronização: ' + error.message, true);
+        }
+      }
+
+      function installStyles() {
+        const style = document.createElement('style');
+        style.textContent = '.modal-overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#102b4977}.modal{width:min(560px,100%);max-height:92vh;overflow:auto}.modal-overlay .card{box-shadow:0 20px 70px #102b4933}';
+        document.head.appendChild(style);
+      }
+
+      installStyles();
+      loadData();
+      setInterval(refresh, 15000);
+    </script>
+  </body>
+</html>
